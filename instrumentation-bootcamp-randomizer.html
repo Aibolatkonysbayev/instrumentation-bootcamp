@@ -1,0 +1,1176 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Instrumentation Bootcamp Randomizer</title>
+  <style>
+    :root {
+      --ink: #171715;
+      --panel: #fffdf4;
+      --panel-2: #f2efe2;
+      --line: #2c2b28;
+      --muted: #6f6a5c;
+      --yellow: #f4c430;
+      --green: #1ca66a;
+      --red: #e25543;
+      --cyan: #1a9fb1;
+      --steel: #384047;
+      --shadow: 0 16px 40px rgba(20, 18, 12, .18);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px) 0 0 / 28px 28px,
+        linear-gradient(0deg, rgba(255, 255, 255, .03) 1px, transparent 1px) 0 0 / 28px 28px,
+        #242421;
+      color: var(--ink);
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        repeating-linear-gradient(135deg, transparent 0 18px, rgba(244, 196, 48, .06) 18px 20px);
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 2px solid var(--line);
+      border-radius: 6px;
+      min-height: 42px;
+      background: var(--panel);
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform .12s ease, box-shadow .12s ease, background-color .12s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 0 rgba(0, 0, 0, .16);
+    }
+
+    button:active {
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid rgba(26, 159, 177, .45);
+      outline-offset: 2px;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      border: 2px solid var(--line);
+      border-radius: 6px;
+      background: #fffefa;
+      color: var(--ink);
+      box-shadow: inset 0 2px 0 rgba(0, 0, 0, .07);
+    }
+
+    input {
+      min-height: 42px;
+      padding: 0 12px;
+    }
+
+    textarea {
+      min-height: 132px;
+      resize: vertical;
+      padding: 12px;
+      line-height: 1.45;
+    }
+
+    .app {
+      width: min(1240px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 28px 0 44px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 18px;
+      margin-bottom: 18px;
+      color: var(--panel);
+    }
+
+    .brand {
+      display: flex;
+      align-items: flex-end;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .gauge {
+      display: grid;
+      place-items: center;
+      width: 64px;
+      height: 64px;
+      flex: 0 0 auto;
+      border: 3px solid var(--panel);
+      border-radius: 50%;
+      background:
+        conic-gradient(from 240deg, var(--green) 0 70deg, var(--yellow) 70deg 126deg, var(--red) 126deg 180deg, transparent 180deg),
+        #1b1b19;
+      box-shadow: inset 0 0 0 9px #242421, 0 10px 28px rgba(0, 0, 0, .28);
+      position: relative;
+    }
+
+    .gauge::before {
+      content: "";
+      width: 4px;
+      height: 26px;
+      background: var(--panel);
+      border-radius: 999px;
+      transform-origin: 50% 23px;
+      transform: rotate(42deg);
+      margin-top: 17px;
+    }
+
+    .gauge::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--panel);
+      top: 36px;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--panel);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 4.8rem;
+      line-height: .94;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    .kicker {
+      margin: 0 0 7px;
+      color: var(--yellow);
+      font-size: .82rem;
+      font-weight: 800;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 8px 12px;
+      border: 2px solid var(--panel);
+      border-radius: 6px;
+      background: rgba(255, 253, 244, .08);
+      color: var(--panel);
+      white-space: nowrap;
+    }
+
+    .status-lamp {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 4px rgba(28, 166, 106, .18), 0 0 18px rgba(28, 166, 106, .8);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(290px, 390px) minmax(0, 1fr);
+      align-items: start;
+      gap: 18px;
+    }
+
+    .panel {
+      border: 3px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 54px;
+      padding: 12px 14px;
+      border-bottom: 3px solid var(--line);
+      background:
+        linear-gradient(90deg, rgba(244, 196, 48, .34) 0 14px, transparent 14px 20px) 0 0 / 20px 100%,
+        var(--panel-2);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    .counter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 42px;
+      height: 28px;
+      border: 2px solid var(--line);
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--panel);
+      font-size: .9rem;
+      font-weight: 900;
+    }
+
+    .panel-body {
+      padding: 14px;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .primary {
+      background: var(--yellow);
+      font-weight: 900;
+      text-transform: uppercase;
+      padding: 0 16px;
+    }
+
+    .secondary {
+      background: #ffffff;
+      font-weight: 800;
+      padding: 0 12px;
+    }
+
+    .danger {
+      background: #fff6f3;
+      color: #8c2015;
+      font-weight: 800;
+    }
+
+    .tiny {
+      min-width: 36px;
+      min-height: 34px;
+      padding: 0 9px;
+      font-weight: 900;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .name-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 58px;
+      margin-top: 14px;
+      padding: 10px;
+      border: 2px dashed rgba(44, 43, 40, .42);
+      border-radius: 6px;
+      background:
+        linear-gradient(rgba(44, 43, 40, .055) 1px, transparent 1px) 0 0 / 100% 12px,
+        #faf8ed;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      max-width: 100%;
+      min-height: 34px;
+      border: 2px solid var(--line);
+      border-radius: 999px;
+      background: #fffefa;
+      overflow: hidden;
+    }
+
+    .chip span {
+      min-width: 0;
+      max-width: 230px;
+      padding: 5px 9px 5px 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 800;
+    }
+
+    .chip button {
+      width: 32px;
+      min-width: 32px;
+      min-height: 30px;
+      border: 0;
+      border-left: 2px solid var(--line);
+      border-radius: 0;
+      background: #f7eee8;
+      color: #8c2015;
+      box-shadow: none;
+    }
+
+    .empty {
+      display: grid;
+      place-items: center;
+      min-height: 230px;
+      border: 3px dashed rgba(255, 253, 244, .34);
+      border-radius: var(--radius);
+      color: var(--panel);
+      text-align: center;
+      padding: 30px;
+      background: rgba(255, 253, 244, .055);
+    }
+
+    .empty strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--yellow);
+      font-size: 1.15rem;
+      text-transform: uppercase;
+    }
+
+    .groups-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .group-panel {
+      position: relative;
+      min-width: 0;
+    }
+
+    .group-panel[data-accent="green"] .panel-head {
+      background:
+        linear-gradient(90deg, rgba(28, 166, 106, .35) 0 14px, transparent 14px 20px) 0 0 / 20px 100%,
+        var(--panel-2);
+    }
+
+    .group-panel[data-accent="cyan"] .panel-head {
+      background:
+        linear-gradient(90deg, rgba(26, 159, 177, .34) 0 14px, transparent 14px 20px) 0 0 / 20px 100%,
+        var(--panel-2);
+    }
+
+    .group-title-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .group-name {
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .members {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .member {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr);
+      align-items: center;
+      gap: 10px;
+      min-height: 42px;
+      padding: 6px 8px;
+      border: 2px solid var(--line);
+      border-radius: 6px;
+      background: #fffefa;
+    }
+
+    .badge {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border: 2px solid var(--line);
+      border-radius: 50%;
+      background: var(--ink);
+      color: var(--panel);
+      font-weight: 900;
+      font-size: .82rem;
+    }
+
+    .member-name {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      font-weight: 800;
+    }
+
+    .vote-zone {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 3px solid var(--line);
+    }
+
+    .vote-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .vote-head h3 {
+      margin: 0;
+      font-size: .92rem;
+      font-weight: 900;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    .vote-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .candidate {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 6px 7px 6px 10px;
+      border: 2px solid var(--line);
+      border-radius: 6px;
+      background: #fffefa;
+    }
+
+    .candidate.is-leader {
+      background:
+        linear-gradient(90deg, rgba(244, 196, 48, .38), rgba(255, 254, 250, .96) 42%),
+        #fffefa;
+    }
+
+    .candidate-name {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      font-weight: 900;
+    }
+
+    .vote-controls {
+      display: grid;
+      grid-template-columns: 36px 44px 36px;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .score {
+      display: grid;
+      place-items: center;
+      min-width: 44px;
+      height: 34px;
+      border: 2px solid var(--line);
+      border-radius: 6px;
+      background: var(--ink);
+      color: var(--panel);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .leader-board {
+      display: grid;
+      gap: 4px;
+      min-height: 50px;
+      margin-top: 10px;
+      padding: 10px;
+      border: 2px solid var(--line);
+      border-radius: 6px;
+      background:
+        repeating-linear-gradient(90deg, rgba(23, 23, 21, .08) 0 1px, transparent 1px 7px),
+        #f8f0d2;
+    }
+
+    .leader-label {
+      color: var(--muted);
+      font-size: .76rem;
+      font-weight: 900;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    .leader-name {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.28rem;
+      font-weight: 900;
+    }
+
+    .actions-panel {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      z-index: 20;
+      width: min(520px, calc(100% - 28px));
+      transform: translate(-50%, 140%);
+      border: 3px solid var(--line);
+      border-radius: 8px;
+      background: var(--ink);
+      color: var(--panel);
+      box-shadow: var(--shadow);
+      padding: 12px 14px;
+      font-weight: 800;
+      transition: transform .2s ease;
+    }
+
+    .toast.show {
+      transform: translate(-50%, 0);
+    }
+
+    .print-sheet {
+      display: none;
+    }
+
+    @media (max-width: 940px) {
+      .topbar,
+      .main-grid,
+      .groups-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .status-strip {
+        justify-self: start;
+        white-space: normal;
+      }
+
+      h1 {
+        font-size: 3.2rem;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app {
+        width: min(100% - 18px, 1240px);
+        padding-top: 14px;
+      }
+
+      .brand {
+        align-items: center;
+      }
+
+      .gauge {
+        width: 52px;
+        height: 52px;
+      }
+
+      h1 {
+        font-size: 1.72rem;
+      }
+
+      .input-row,
+      .toolbar,
+      .actions-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .panel-head,
+      .vote-head {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .group-title-row,
+      .candidate {
+        grid-template-columns: 1fr;
+      }
+
+      .vote-controls {
+        justify-content: start;
+      }
+    }
+
+    @media print {
+      html,
+      body {
+        background: #fff;
+      }
+
+      .app {
+        width: 100%;
+        padding: 0;
+      }
+
+      .topbar,
+      .sidebar,
+      .actions-panel,
+      .vote-zone button,
+      .toast {
+        display: none !important;
+      }
+
+      .main-grid,
+      .groups-grid {
+        display: block;
+      }
+
+      .panel {
+        box-shadow: none;
+        break-inside: avoid;
+        margin-bottom: 14px;
+      }
+
+      .panel-head {
+        background: #eee !important;
+      }
+
+      .candidate {
+        grid-template-columns: 1fr auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="gauge" aria-hidden="true"></div>
+        <div>
+          <p class="kicker">Instrumentation Bootcamp</p>
+          <h1>Randomizer</h1>
+        </div>
+      </div>
+      <div class="status-strip" aria-live="polite">
+        <span class="status-lamp" aria-hidden="true"></span>
+        <span id="systemStatus">Ожидание списка</span>
+      </div>
+    </header>
+
+    <section class="main-grid">
+      <aside class="panel sidebar">
+        <div class="panel-head">
+          <h2 class="panel-title">Список студентов</h2>
+          <span class="counter" id="studentCount">0</span>
+        </div>
+        <div class="panel-body">
+          <label for="namesInput" class="panel-title">Имена</label>
+          <textarea id="namesInput" placeholder="Алия&#10;Данияр&#10;Мадина"></textarea>
+          <div class="input-row">
+            <button class="primary" id="addNamesButton" type="button">Добавить</button>
+            <button class="secondary" id="clearInputButton" type="button">Очистить поле</button>
+          </div>
+          <div class="toolbar">
+            <button class="primary" id="randomizeButton" type="button">Разделить на 2 группы</button>
+            <button class="secondary" id="shuffleAgainButton" type="button">Перемешать заново</button>
+          </div>
+          <div class="toolbar">
+            <button class="secondary" id="copyButton" type="button">Копировать итоги</button>
+            <button class="danger" id="resetAllButton" type="button">Сбросить все</button>
+          </div>
+          <div class="name-list" id="nameList" aria-live="polite"></div>
+        </div>
+      </aside>
+
+      <section>
+        <div id="emptyState" class="empty">
+          <div>
+            <strong>Пульт готов</strong>
+            <span>Добавьте студентов и нажмите запуск.</span>
+          </div>
+        </div>
+
+        <div id="groupsWrap" class="groups-grid" hidden></div>
+
+        <div class="actions-panel" id="resultActions" hidden>
+          <button class="secondary" id="printButton" type="button">Печать</button>
+          <button class="secondary" id="resetVotesButton" type="button">Сбросить голоса</button>
+          <button class="secondary" id="renameTeamsButton" type="button">Названия по приборам</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const state = {
+      students: [],
+      groups: [],
+      votes: {},
+      groupNames: ["Группа 1", "Группа 2"]
+    };
+
+    const teamNames = [
+      "Контур 4-20 mA",
+      "ПИД-команда",
+      "Калибровщики",
+      "Сигнал HIGH",
+      "Датчики давления",
+      "Логика PLC",
+      "Точка уставки",
+      "Щит управления"
+    ];
+
+    const $ = (selector) => document.querySelector(selector);
+    const els = {
+      namesInput: $("#namesInput"),
+      addNamesButton: $("#addNamesButton"),
+      clearInputButton: $("#clearInputButton"),
+      randomizeButton: $("#randomizeButton"),
+      shuffleAgainButton: $("#shuffleAgainButton"),
+      copyButton: $("#copyButton"),
+      resetAllButton: $("#resetAllButton"),
+      resetVotesButton: $("#resetVotesButton"),
+      printButton: $("#printButton"),
+      renameTeamsButton: $("#renameTeamsButton"),
+      nameList: $("#nameList"),
+      studentCount: $("#studentCount"),
+      systemStatus: $("#systemStatus"),
+      emptyState: $("#emptyState"),
+      groupsWrap: $("#groupsWrap"),
+      resultActions: $("#resultActions"),
+      toast: $("#toast")
+    };
+
+    function saveState() {
+      localStorage.setItem("instrumentationBootcampRandomizer", JSON.stringify(state));
+    }
+
+    function loadState() {
+      const saved = localStorage.getItem("instrumentationBootcampRandomizer");
+      if (!saved) return;
+      try {
+        const parsed = JSON.parse(saved);
+        state.students = Array.isArray(parsed.students) ? parsed.students : [];
+        state.groups = Array.isArray(parsed.groups) ? parsed.groups : [];
+        state.votes = parsed.votes && typeof parsed.votes === "object" ? parsed.votes : {};
+        state.groupNames = Array.isArray(parsed.groupNames) ? parsed.groupNames : ["Группа 1", "Группа 2"];
+      } catch {
+        localStorage.removeItem("instrumentationBootcampRandomizer");
+      }
+    }
+
+    function cleanName(name) {
+      return name.replace(/\s+/g, " ").trim();
+    }
+
+    function getInputNames() {
+      return els.namesInput.value
+        .split(/[\n,;]+/)
+        .map(cleanName)
+        .filter(Boolean);
+    }
+
+    function addNames() {
+      const nextNames = getInputNames();
+      if (!nextNames.length) {
+        showToast("Добавьте хотя бы одно имя.");
+        return;
+      }
+
+      const known = new Set(state.students.map((name) => name.toLocaleLowerCase("ru")));
+      const fresh = [];
+      nextNames.forEach((name) => {
+        const key = name.toLocaleLowerCase("ru");
+        if (!known.has(key)) {
+          known.add(key);
+          fresh.push(name);
+        }
+      });
+
+      if (!fresh.length) {
+        showToast("Эти имена уже в списке.");
+        return;
+      }
+
+      state.students.push(...fresh);
+      reconcileGroups();
+      els.namesInput.value = "";
+      saveAndRender();
+      showToast(`Добавлено: ${fresh.length}`);
+    }
+
+    function removeStudent(name) {
+      state.students = state.students.filter((student) => student !== name);
+      state.groups = state.groups.map((group) => group.filter((student) => student !== name));
+      Object.keys(state.votes).forEach((key) => {
+        if (key.endsWith(`::${name}`)) delete state.votes[key];
+      });
+      saveAndRender();
+    }
+
+    function randomInt(max) {
+      const array = new Uint32Array(1);
+      crypto.getRandomValues(array);
+      return array[0] % max;
+    }
+
+    function shuffle(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = randomInt(i + 1);
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function randomizeGroups() {
+      if (state.students.length < 2) {
+        showToast("Нужно минимум 2 студента.");
+        return;
+      }
+
+      const mixed = shuffle(state.students);
+      const middle = Math.ceil(mixed.length / 2);
+      state.groups = [mixed.slice(0, middle), mixed.slice(middle)];
+      state.votes = {};
+      if (!state.groupNames[0] || state.groupNames[0] === "Группа 1") {
+        state.groupNames[0] = "Контур 4-20 mA";
+      }
+      if (!state.groupNames[1] || state.groupNames[1] === "Группа 2") {
+        state.groupNames[1] = "Логика PLC";
+      }
+      saveAndRender();
+      showToast("Группы собраны.");
+    }
+
+    function reconcileGroups() {
+      if (state.groups.length < 2) return;
+      const allowed = new Set(state.students);
+      state.groups = state.groups.map((group) => group.filter((name) => allowed.has(name)));
+      const placed = new Set(state.groups.flat());
+      const missing = state.students.filter((name) => !placed.has(name));
+      missing.forEach((name) => {
+        const target = state.groups[0].length <= state.groups[1].length ? 0 : 1;
+        state.groups[target].push(name);
+      });
+    }
+
+    function voteKey(groupIndex, name) {
+      return `${groupIndex}::${name}`;
+    }
+
+    function changeVote(groupIndex, name, delta) {
+      const key = voteKey(groupIndex, name);
+      const next = Math.max(0, (state.votes[key] || 0) + delta);
+      if (next === 0) {
+        delete state.votes[key];
+      } else {
+        state.votes[key] = next;
+      }
+      saveAndRender();
+    }
+
+    function groupLeader(groupIndex, group) {
+      let bestScore = -1;
+      let leaders = [];
+      group.forEach((name) => {
+        const score = state.votes[voteKey(groupIndex, name)] || 0;
+        if (score > bestScore) {
+          bestScore = score;
+          leaders = [name];
+        } else if (score === bestScore) {
+          leaders.push(name);
+        }
+      });
+
+      if (bestScore <= 0) return { names: [], score: 0 };
+      return { names: leaders, score: bestScore };
+    }
+
+    function resetVotes() {
+      state.votes = {};
+      saveAndRender();
+      showToast("Голоса сброшены.");
+    }
+
+    function assignInstrumentNames() {
+      const mixedNames = shuffle(teamNames);
+      state.groupNames = [mixedNames[0], mixedNames[1]];
+      saveAndRender();
+      showToast("Названия обновлены.");
+    }
+
+    function clearEverything() {
+      state.students = [];
+      state.groups = [];
+      state.votes = {};
+      state.groupNames = ["Группа 1", "Группа 2"];
+      els.namesInput.value = "";
+      saveAndRender();
+      showToast("Сброшено.");
+    }
+
+    function copyResults() {
+      const text = buildResultText();
+      if (!text) {
+        showToast("Пока нечего копировать.");
+        return;
+      }
+      navigator.clipboard.writeText(text)
+        .then(() => showToast("Итоги скопированы."))
+        .catch(() => showToast("Браузер не дал доступ к буферу."));
+    }
+
+    function buildResultText() {
+      if (!state.groups.length) return "";
+      return state.groups.map((group, groupIndex) => {
+        const leader = groupLeader(groupIndex, group);
+        const leaderText = leader.names.length
+          ? `Староста: ${leader.names.join(", ")} (${leader.score})`
+          : "Староста: голосование не завершено";
+        const members = group.map((name, index) => `${index + 1}. ${name}`).join("\n");
+        return `${state.groupNames[groupIndex] || `Группа ${groupIndex + 1}`}\n${members}\n${leaderText}`;
+      }).join("\n\n");
+    }
+
+    function saveAndRender() {
+      saveState();
+      render();
+    }
+
+    function render() {
+      els.studentCount.textContent = state.students.length;
+      renderNames();
+      renderGroups();
+      const status = state.groups.length
+        ? `Готово: ${state.students.length} студентов, 2 группы`
+        : state.students.length
+          ? `В списке: ${state.students.length}`
+          : "Ожидание списка";
+      els.systemStatus.textContent = status;
+    }
+
+    function renderNames() {
+      els.nameList.innerHTML = "";
+      if (!state.students.length) {
+        const span = document.createElement("span");
+        span.style.color = "var(--muted)";
+        span.style.fontWeight = "800";
+        span.textContent = "Список пуст";
+        els.nameList.append(span);
+        return;
+      }
+
+      state.students.forEach((name) => {
+        const chip = document.createElement("div");
+        chip.className = "chip";
+
+        const label = document.createElement("span");
+        label.textContent = name;
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "x";
+        remove.setAttribute("aria-label", `Удалить ${name}`);
+        remove.addEventListener("click", () => removeStudent(name));
+
+        chip.append(label, remove);
+        els.nameList.append(chip);
+      });
+    }
+
+    function renderGroups() {
+      const hasGroups = state.groups.length > 0;
+      els.emptyState.hidden = hasGroups;
+      els.groupsWrap.hidden = !hasGroups;
+      els.resultActions.hidden = !hasGroups;
+      els.groupsWrap.innerHTML = "";
+
+      if (!hasGroups) return;
+
+      state.groups.forEach((group, groupIndex) => {
+        const panel = document.createElement("article");
+        panel.className = "panel group-panel";
+        panel.dataset.accent = groupIndex === 0 ? "green" : "cyan";
+
+        const head = document.createElement("div");
+        head.className = "panel-head";
+
+        const row = document.createElement("div");
+        row.className = "group-title-row";
+
+        const input = document.createElement("input");
+        input.className = "group-name";
+        input.value = state.groupNames[groupIndex] || `Группа ${groupIndex + 1}`;
+        input.setAttribute("aria-label", `Название группы ${groupIndex + 1}`);
+        input.addEventListener("input", () => {
+          state.groupNames[groupIndex] = input.value;
+          saveState();
+        });
+
+        const counter = document.createElement("span");
+        counter.className = "counter";
+        counter.textContent = group.length;
+
+        row.append(input, counter);
+        head.append(row);
+
+        const body = document.createElement("div");
+        body.className = "panel-body";
+
+        const list = document.createElement("ol");
+        list.className = "members";
+        group.forEach((name, index) => {
+          const item = document.createElement("li");
+          item.className = "member";
+
+          const badge = document.createElement("span");
+          badge.className = "badge";
+          badge.textContent = index + 1;
+
+          const label = document.createElement("span");
+          label.className = "member-name";
+          label.textContent = name;
+
+          item.append(badge, label);
+          list.append(item);
+        });
+
+        body.append(list, renderVoting(groupIndex, group));
+        panel.append(head, body);
+        els.groupsWrap.append(panel);
+      });
+    }
+
+    function renderVoting(groupIndex, group) {
+      const zone = document.createElement("div");
+      zone.className = "vote-zone";
+
+      const head = document.createElement("div");
+      head.className = "vote-head";
+
+      const title = document.createElement("h3");
+      title.textContent = "Голосование за старосту";
+
+      const reset = document.createElement("button");
+      reset.className = "secondary tiny";
+      reset.type = "button";
+      reset.textContent = "Сброс";
+      reset.addEventListener("click", () => {
+        group.forEach((name) => delete state.votes[voteKey(groupIndex, name)]);
+        saveAndRender();
+      });
+
+      head.append(title, reset);
+      zone.append(head);
+
+      const leader = groupLeader(groupIndex, group);
+      const voteList = document.createElement("div");
+      voteList.className = "vote-list";
+
+      group.forEach((name) => {
+        const score = state.votes[voteKey(groupIndex, name)] || 0;
+        const candidate = document.createElement("div");
+        candidate.className = "candidate";
+        if (leader.names.includes(name)) candidate.classList.add("is-leader");
+
+        const label = document.createElement("span");
+        label.className = "candidate-name";
+        label.textContent = name;
+
+        const controls = document.createElement("div");
+        controls.className = "vote-controls";
+
+        const plus = document.createElement("button");
+        plus.className = "tiny";
+        plus.type = "button";
+        plus.textContent = "+";
+        plus.setAttribute("aria-label", `Голос за ${name}`);
+        plus.addEventListener("click", () => changeVote(groupIndex, name, 1));
+
+        const scoreBox = document.createElement("span");
+        scoreBox.className = "score";
+        scoreBox.textContent = score;
+
+        const minus = document.createElement("button");
+        minus.className = "tiny";
+        minus.type = "button";
+        minus.textContent = "-";
+        minus.setAttribute("aria-label", `Убрать голос у ${name}`);
+        minus.addEventListener("click", () => changeVote(groupIndex, name, -1));
+
+        controls.append(plus, scoreBox, minus);
+        candidate.append(label, controls);
+        voteList.append(candidate);
+      });
+
+      const leaderBoard = document.createElement("div");
+      leaderBoard.className = "leader-board";
+
+      const leaderLabel = document.createElement("span");
+      leaderLabel.className = "leader-label";
+      leaderLabel.textContent = "Лидер";
+
+      const leaderName = document.createElement("span");
+      leaderName.className = "leader-name";
+      leaderName.textContent = leader.names.length
+        ? `${leader.names.join(", ")} · ${leader.score}`
+        : "Нет голосов";
+
+      leaderBoard.append(leaderLabel, leaderName);
+      zone.append(voteList, leaderBoard);
+      return zone;
+    }
+
+    function showToast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => {
+        els.toast.classList.remove("show");
+      }, 2300);
+    }
+
+    els.addNamesButton.addEventListener("click", addNames);
+    els.clearInputButton.addEventListener("click", () => {
+      els.namesInput.value = "";
+      els.namesInput.focus();
+    });
+    els.randomizeButton.addEventListener("click", randomizeGroups);
+    els.shuffleAgainButton.addEventListener("click", randomizeGroups);
+    els.copyButton.addEventListener("click", copyResults);
+    els.resetAllButton.addEventListener("click", clearEverything);
+    els.resetVotesButton.addEventListener("click", resetVotes);
+    els.renameTeamsButton.addEventListener("click", assignInstrumentNames);
+    els.printButton.addEventListener("click", () => window.print());
+    els.namesInput.addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        addNames();
+      }
+    });
+
+    loadState();
+    render();
+  </script>
+</body>
+</html>
